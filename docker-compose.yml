@@ -5,7 +5,7 @@
 # - media          : Media (Jellyfin, Jellyseerr, Radarr, Sonarr, Prowlarr, qBittorrent + Gluetun, qui, Tracearr)
 # - devtools       : Developer tools (SonarQube, Pocket ID, Tinyauth)
 # - security       : Security (CrowdSec + Traefik bouncer)
-# - ai             : AI assistant (OpenClaw)
+# - ai             : AI assistant (Hermes)
 # - all            : All services
 #
 # The databases (Tracearr, SonarQube) start with their
@@ -81,7 +81,7 @@ services:
     networks:
       traefik_net:
         gw_priority: 1
-      openclaw_net:
+      hermes_net:
     labels:
       - "com.getarcaneapp.arcane.updater=false"
     profiles:
@@ -680,50 +680,45 @@ services:
       - media
       - all
 
-  # OpenClaw - Assistant IA (WhatsApp, navigateur headless, modèle LM Studio natif)
-  # Isolé : réseau dédié partagé avec Traefik seul, pas de docker.sock ni de bind hôte
-  openclaw:
-    image: ghcr.io/openclaw/openclaw:latest-browser
-    container_name: openclaw
+  # Hermes Agent - Assistant IA. Dashboard en OIDC Pocket ID (client public PKCE).
+  # trusted_proxies (hermes_net) est dans /opt/data/config.yaml : pas de variable d'env.
+  hermes:
+    image: nousresearch/hermes-agent:latest
+    container_name: hermes
     restart: unless-stopped
-    mem_limit: 3g
-    memswap_limit: 3g
-    shm_size: 512m
-    depends_on:
-      tinyauth:
-        condition: service_started
-    healthcheck:
-      test: ["CMD", "node", "dist/docker-healthcheck.js"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
-    command: ["node", "openclaw.mjs", "gateway", "--bind", "lan", "--port", "18789"]
+    mem_limit: 4g
+    memswap_limit: 4g
+    command: ["gateway", "run"]
     environment:
       - TZ=${TZ}
-      - OPENCLAW_GATEWAY_TOKEN=${OPENCLAW_GATEWAY_TOKEN}
-      - OPENCLAW_STATE_DIR=/home/node/.openclaw
+      - HERMES_DASHBOARD=1
+      - HERMES_DASHBOARD_PUBLIC_URL=https://hermes.lan.${DOMAIN_BASE}
+      - HERMES_DASHBOARD_OIDC_ISSUER=https://id.${DOMAIN_BASE}
+      - HERMES_DASHBOARD_OIDC_CLIENT_ID=hermes
     volumes:
-      - openclaw_state:/home/node/.openclaw
+      - hermes_data:/opt/data
     extra_hosts:
       # LM Studio natif (http://host.docker.internal:1234/v1)
       - "host.docker.internal:host-gateway"
     networks:
-      - openclaw_net
+      - hermes_net
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    # Bootstrap root (chown /opt/data) puis s6-setuidgid vers hermes
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETUID
+      - SETGID
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.openclaw.rule=Host(`openclaw.lan.${DOMAIN_BASE}`)"
-      - "traefik.http.routers.openclaw.entrypoints=websecure"
-      - "traefik.http.services.openclaw.loadbalancer.server.port=18789"
-      - "traefik.docker.network=openclaw_net"
-      # Privé (tailnet) + Tinyauth, puis token du gateway
-      - "traefik.http.routers.openclaw.middlewares=tinyauth@docker"
-      # MAJ manuelles (openclaw doctor --fix après chaque version)
-      - "com.getarcaneapp.arcane.updater=false"
+      - "traefik.http.routers.hermes.rule=Host(`hermes.lan.${DOMAIN_BASE}`)"
+      - "traefik.http.routers.hermes.entrypoints=websecure"
+      - "traefik.http.services.hermes.loadbalancer.server.port=9119"
+      - "traefik.docker.network=hermes_net"
     profiles:
       - ai
       - all
@@ -807,8 +802,6 @@ services:
       - TINYAUTH_APPS_TRACEARR_OAUTH_GROUPS=tracearr-access
       - TINYAUTH_APPS_GLANCES_CONFIG_DOMAIN=glances.lan.${DOMAIN_BASE}
       - TINYAUTH_APPS_GLANCES_OAUTH_GROUPS=glances-access
-      - TINYAUTH_APPS_OPENCLAW_CONFIG_DOMAIN=openclaw.lan.${DOMAIN_BASE}
-      - TINYAUTH_APPS_OPENCLAW_OAUTH_GROUPS=openclaw-access
     volumes:
       - tinyauth_data:/data
     networks:
@@ -1013,11 +1006,11 @@ networks:
   traefik_net:
     name: traefik_net
     external: true
-  openclaw_net:
-    name: openclaw_net
+  hermes_net:
+    name: hermes_net
     ipam:
       config:
-        - subnet: 172.30.50.0/24
+        - subnet: 172.30.51.0/24
 
 volumes:
   # Traefik
@@ -1072,5 +1065,5 @@ volumes:
   tracearr_backups:
   tracearr_images:
 
-  # OpenClaw (config, identifiants WhatsApp, workspace, profil navigateur)
-  openclaw_state:
+  # Hermes Agent (config.yaml, .env, mémoire, sessions)
+  hermes_data:

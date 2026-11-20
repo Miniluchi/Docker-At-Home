@@ -8,7 +8,6 @@ locals {
     prowlarr  = "Prowlarr"
     tracearr  = "Tracearr"
     glances   = "Glances"
-    openclaw  = "OpenClaw"
   }
 }
 

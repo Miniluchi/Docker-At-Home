@@ -69,6 +69,3 @@ PROTON_OPENVPN_PASSWORD={{ pass://Docker-At-Home/Gluetun/PROTON_OPENVPN_PASSWORD
 GLUETUN_API_KEY={{ pass://Docker-At-Home/Gluetun-Watchdog/GLUETUN_API_KEY }}
 QBT_USER={{ pass://Docker-At-Home/Gluetun-Watchdog/QBT_USER }}
 QBT_PASS={{ pass://Docker-At-Home/Gluetun-Watchdog/QBT_PASS }}
-
-# OpenClaw - token d'auth du gateway (openssl rand -hex 32)
-OPENCLAW_GATEWAY_TOKEN={{ pass://Docker-At-Home/OpenClaw/OPENCLAW_GATEWAY_TOKEN }}

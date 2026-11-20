@@ -93,12 +93,12 @@
         description: Analyse de code
         server: my-docker
         container: sonarqube
-    - OpenClaw:
-        href: https://openclaw.{{HOMEPAGE_VAR_PRIVATE_DOMAIN}}
-        icon: openclaw.png
+    - Hermes:
+        href: https://hermes.{{HOMEPAGE_VAR_PRIVATE_DOMAIN}}
+        icon: mdi-robot-outline
         description: Assistant IA
         server: my-docker
-        container: openclaw
+        container: hermes
 
 - Metriques:
     - CPU:

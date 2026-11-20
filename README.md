@@ -72,7 +72,7 @@ docker compose --profile media restart
 
 - **Traefik** — Reverse proxy with automatic SSL (Let's Encrypt, DNS-01 via Cloudflare)
 - **Tailscale** — Sidecar node `dah-proxy` sharing Traefik's netns; entry point of the private zone
-- **Arcane** — Docker management UI (OIDC SSO via Pocket ID) and image updates: daily check + automatic digest updates (schedules set in the UI, *Environments → Local Docker → Automations*); infra (Traefik, Tailscale, CrowdSec, Pocket ID, Tinyauth, PostgreSQL, Gluetun, OpenClaw, Arcane) is notify-only via the `com.getarcaneapp.arcane.updater=false` label ([getarcaneapp/arcane](https://github.com/getarcaneapp/arcane))
+- **Arcane** — Docker management UI (OIDC SSO via Pocket ID) and image updates: daily check + automatic digest updates (schedules set in the UI, *Environments → Local Docker → Automations*); infra (Traefik, Tailscale, CrowdSec, Pocket ID, Tinyauth, PostgreSQL, Gluetun, Arcane) is notify-only via the `com.getarcaneapp.arcane.updater=false` label ([getarcaneapp/arcane](https://github.com/getarcaneapp/arcane))
 - **Pocket ID** — OIDC identity provider (passkeys), single user/group directory (SQLite)
 - **Tinyauth** — Traefik Forward Auth, login delegated to Pocket ID
 - **Homepage** — Landing dashboard on `lan.${DOMAIN_BASE}`, native OIDC login against Pocket ID
@@ -107,7 +107,7 @@ docker compose --profile media restart
 
 ### 🤖 ai
 
-- **OpenClaw** — Personal AI assistant reached over WhatsApp (dedicated number, sender allowlist), headless Chromium. Claude subscription (Sonnet, adaptive thinking; Haiku for utility and heartbeats), native LM Studio as fallback (`host.docker.internal:1234`). Control UI on `openclaw.lan.${DOMAIN_BASE}` (Tinyauth + gateway token). Isolated on `openclaw_net` (shared with Traefik only), no `docker.sock`, no host binds ([openclaw/openclaw](https://github.com/openclaw/openclaw))
+- **Hermes Agent** — Personal AI assistant (Claude subscription via `claude setup-token`, Opus 5.5; native LM Studio reachable at `host.docker.internal:1234`). Dashboard on `hermes.lan.${DOMAIN_BASE}` (OIDC Pocket ID, public PKCE client, `hermes-access` group). Isolated on `hermes_net` (shared with Traefik only, trusted in `dashboard.trusted_proxies` of `/opt/data/config.yaml`), no `docker.sock`, no host binds ([NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent))
 
 ## 📂 Media layout
 
@@ -163,7 +163,7 @@ Notes:
 
 Gated on their private hostnames (`*.lan.${DOMAIN_BASE}`), each behind a dedicated **`<service>-access` group**:
 
-`radarr`, `sonarr`, `prowlarr`, `tracearr`, `glances`, `openclaw`
+`radarr`, `sonarr`, `prowlarr`, `tracearr`, `glances`
 
 Routers use the `tinyauth@docker` middleware (`http://tinyauth:3000/api/auth/traefik`). Per-app rules are `TINYAUTH_APPS_<APP>_CONFIG_DOMAIN` / `_OAUTH_GROUPS` variables on the `tinyauth` service (no Docker socket). An app without a rule is open to any account allowed by the `tinyauth` client.
 
@@ -190,6 +190,7 @@ Issuer `https://id.${DOMAIN_BASE}` (discovery `/.well-known/openid-configuration
 - **qui** — OIDC (fully managed by Terraform; built-in login disabled, access gated on the `qui-access` group)
 - **Arcane** — OIDC (fully managed by Terraform; admin role and access gated on the `arcane-access` group)
 - **Homepage** — OIDC (fully managed by Terraform; access gated on the `homepage-access` group)
+- **Hermes** — OIDC (fully managed by Terraform; public PKCE client, no secret; access gated on the `hermes-access` group)
 - **Seerr** — OIDC (client created manually in Pocket ID)
 - **Jellyfin** — OIDC via the SSO plugin (manual)
 - **SonarQube** — local login (no SAML in Pocket ID)
@@ -208,7 +209,7 @@ Two independent modules under `terraform/`:
 | File                                               | Purpose                                                                  |
 | -------------------------------------------------- | ------------------------------------------------------------------------ |
 | `providers.tf`, `variables.tf`, `terraform.tfvars` | Provider + connection (Pocket ID URL & API key, `domain_base`)           |
-| `homepage.tf`, `qui.tf`, `arcane.tf`, `tracearr.tf` | OIDC clients (+ `<app>-access` group, generated env file) |
+| `homepage.tf`, `qui.tf`, `arcane.tf`, `tracearr.tf`, `hermes.tf` | OIDC clients (+ `<app>-access` group, generated env file) |
 | `forward_auth.tf`                                  | `<service>-access` groups + the single `tinyauth` client (`generated/tinyauth.env`) |
 
 `client_secret` is only readable at creation and lives in the state: keep `terraform.tfstate` out of git (it is).
@@ -260,7 +261,7 @@ terraform apply
 - ⚠️ **Single point of failure (assumed)**: if Pocket ID is down, every Forward Auth / OIDC **web UI** is inaccessible (Tinyauth too for Forward Auth); the `/api` routes stay up
 - ⚠️ Arr **web UIs** (`AuthenticationMethod=External`) have no protection of their own without Tinyauth — mitigated by the tailnet boundary
 - ⚠️ The `/api` routes (and qui's `/proxy/<key>`) bypass Tinyauth and rely on the tailnet + the service's own key/token. Keep those keys secret and qBittorrent's WebUI auth enabled.
-- ⚠️ **OpenClaw** can still reach the Mac's own services (OrbStack forwards `host.docker.internal`, even to localhost-only listeners), the LAN, and every Traefik route including `*.lan` (via `traefik`): the tailnet is not a boundary for it, Tinyauth/Pocket ID and the services' own keys are. Web pages it reads can carry prompt injection, so it gets no `docker.sock`, no host binds and no access to the other containers.
+- ⚠️ **Hermes** can still reach the Mac's own services (OrbStack forwards `host.docker.internal`, even to localhost-only listeners), the LAN, and every Traefik route including `*.lan` (via `traefik`): the tailnet is not a boundary for it, Tinyauth/Pocket ID and the services' own keys are. Web pages it reads can carry prompt injection, so it gets no `docker.sock`, no host binds and no access to the other containers.
 
 **Recommendations**:
 
