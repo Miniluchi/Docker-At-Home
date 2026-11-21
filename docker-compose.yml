@@ -387,8 +387,9 @@ services:
     image: lscr.io/linuxserver/qbittorrent:latest
     container_name: qbittorrent
     restart: unless-stopped
-    mem_limit: 256m
-    memswap_limit: 256m
+    # 256m → boucle OOM (s6 relance qbittorrent-nox toutes les ~30 s) ; ~500-600 Mo anon en régime établi
+    mem_limit: 1g
+    memswap_limit: 1g
     network_mode: "service:gluetun"
     depends_on:
       - gluetun
