@@ -61,10 +61,10 @@ data "radarr_quality" "webrip_2160p" { name = "WEBRip-2160p" }
 data "radarr_quality" "bluray_2160p" { name = "Bluray-2160p" }
 data "radarr_quality" "remux_2160p" { name = "Remux-2160p" }
 
-# cutoff = Bluray : on upgrade jusqu'au Bluray puis stop (pas de Remux).
+# Pas d'upgrade : la première version importée est gardée (cutoff inopérant tant que upgrade_allowed = false).
 resource "radarr_quality_profile" "movies_1080p" {
   name                = "FR-1080p"
-  upgrade_allowed     = true
+  upgrade_allowed     = false
   cutoff              = data.radarr_quality.bluray_1080p.id
   min_format_score    = 50
   cutoff_format_score = 110
@@ -89,7 +89,7 @@ resource "radarr_quality_profile" "movies_1080p" {
 
 resource "radarr_quality_profile" "movies_2160p" {
   name                = "FR-2160p"
-  upgrade_allowed     = true
+  upgrade_allowed     = false
   cutoff              = data.radarr_quality.bluray_2160p.id
   min_format_score    = 50
   cutoff_format_score = 110

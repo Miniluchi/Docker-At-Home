@@ -56,10 +56,10 @@ data "sonarr_quality" "webrip_2160p" { name = "WEBRip-2160p" }
 data "sonarr_quality" "bluray_2160p" { name = "Bluray-2160p" }
 data "sonarr_quality" "remux_2160p" { name = "Bluray-2160p Remux" }
 
-# cutoff = Bluray : on upgrade jusqu'au Bluray puis stop (pas de Remux).
+# Pas d'upgrade : la première version importée est gardée (cutoff inopérant tant que upgrade_allowed = false).
 resource "sonarr_quality_profile" "series_1080p" {
   name                = "FR-1080p"
-  upgrade_allowed     = true
+  upgrade_allowed     = false
   cutoff              = data.sonarr_quality.bluray_1080p.id
   min_format_score    = 50
   cutoff_format_score = 110
@@ -83,7 +83,7 @@ resource "sonarr_quality_profile" "series_1080p" {
 
 resource "sonarr_quality_profile" "series_2160p" {
   name                = "FR-2160p"
-  upgrade_allowed     = true
+  upgrade_allowed     = false
   cutoff              = data.sonarr_quality.bluray_2160p.id
   min_format_score    = 50
   cutoff_format_score = 110
