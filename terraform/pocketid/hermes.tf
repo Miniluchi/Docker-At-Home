@@ -1,0 +1,16 @@
+# Hermes natif (Webapp de la gateway, routée par traefik-dynamic.yml) : client public PKCE
+# (Hermes ne gère pas les client secrets).
+
+resource "pocketid_group" "hermes" {
+  name          = "hermes-access"
+  friendly_name = "Hermes"
+}
+
+resource "pocketid_client" "hermes" {
+  name                = "Hermes"
+  client_id           = "hermes"
+  is_public           = true
+  pkce_enabled        = true
+  callback_urls       = ["https://hermes.lan.${var.domain_base}/auth/callback"]
+  allowed_user_groups = [pocketid_group.hermes.id]
+}

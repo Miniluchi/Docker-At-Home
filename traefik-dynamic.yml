@@ -19,6 +19,14 @@ http:
       middlewares:
         - tinyauth@docker
 
+    # Hermes natif (Webapp de la gateway, 127.0.0.1:9120) — privé (tailnet),
+    # login OIDC Pocket ID géré par Hermes (groupe hermes-access), pas de Tinyauth
+    hermes:
+      rule: "Host(`hermes.lan.{{ env "DOMAIN_BASE" }}`)"
+      entryPoints:
+        - websecure
+      service: hermes
+
   services:
     jellyfin:
       loadBalancer:
@@ -29,6 +37,11 @@ http:
       loadBalancer:
         servers:
           - url: "http://host.docker.internal:61208"
+
+    hermes:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:9120"
 
   middlewares:
     crowdsec-bouncer:
