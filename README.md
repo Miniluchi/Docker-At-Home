@@ -50,7 +50,7 @@ Only **Jellyfin**, **Seerr**, **Pocket ID** and **SonarQube** are public (`*.${D
 4. **Start several profiles at once**
 
    ```bash
-   docker compose --profile infrastructure --profile media --profile ai up -d
+   docker compose --profile infrastructure --profile media up -d
    ```
 
 ## 🛠️ Management
@@ -104,10 +104,6 @@ docker compose --profile media restart
 ### 🛡️ security
 
 - **CrowdSec** — Behaviour-based intrusion detection; blocks flagged IPs on the public routers (jellyfin/seerr/id/pdf)
-
-### 🤖 ai
-
-- **Hermes Agent** — Personal AI assistant (Claude subscription via `claude setup-token`, Opus 5.5; native LM Studio reachable at `host.docker.internal:1234`). Dashboard on `hermes.lan.${DOMAIN_BASE}` (OIDC Pocket ID, public PKCE client, `hermes-access` group). Isolated on `hermes_net` (shared with Traefik only, trusted in `dashboard.trusted_proxies` of `/opt/data/config.yaml`), no `docker.sock`, no host binds ([NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent))
 
 ## 📂 Media layout
 
@@ -190,7 +186,6 @@ Issuer `https://id.${DOMAIN_BASE}` (discovery `/.well-known/openid-configuration
 - **qui** — OIDC (fully managed by Terraform; built-in login disabled, access gated on the `qui-access` group)
 - **Arcane** — OIDC (fully managed by Terraform; admin role and access gated on the `arcane-access` group)
 - **Homepage** — OIDC (fully managed by Terraform; access gated on the `homepage-access` group)
-- **Hermes** — OIDC (fully managed by Terraform; public PKCE client, no secret; access gated on the `hermes-access` group)
 - **Seerr** — OIDC (client created manually in Pocket ID)
 - **Jellyfin** — OIDC via the SSO plugin (manual)
 - **SonarQube** — local login (no SAML in Pocket ID)
@@ -209,7 +204,7 @@ Two independent modules under `terraform/`:
 | File                                               | Purpose                                                                  |
 | -------------------------------------------------- | ------------------------------------------------------------------------ |
 | `providers.tf`, `variables.tf`, `terraform.tfvars` | Provider + connection (Pocket ID URL & API key, `domain_base`)           |
-| `homepage.tf`, `qui.tf`, `arcane.tf`, `tracearr.tf`, `hermes.tf` | OIDC clients (+ `<app>-access` group, generated env file) |
+| `homepage.tf`, `qui.tf`, `arcane.tf`, `tracearr.tf`        | OIDC clients (+ `<app>-access` group, generated env file)                |
 | `forward_auth.tf`                                  | `<service>-access` groups + the single `tinyauth` client (`generated/tinyauth.env`) |
 
 `client_secret` is only readable at creation and lives in the state: keep `terraform.tfstate` out of git (it is).
@@ -261,7 +256,6 @@ terraform apply
 - ⚠️ **Single point of failure (assumed)**: if Pocket ID is down, every Forward Auth / OIDC **web UI** is inaccessible (Tinyauth too for Forward Auth); the `/api` routes stay up
 - ⚠️ Arr **web UIs** (`AuthenticationMethod=External`) have no protection of their own without Tinyauth — mitigated by the tailnet boundary
 - ⚠️ The `/api` routes (and qui's `/proxy/<key>`) bypass Tinyauth and rely on the tailnet + the service's own key/token. Keep those keys secret and qBittorrent's WebUI auth enabled.
-- ⚠️ **Hermes** can still reach the Mac's own services (OrbStack forwards `host.docker.internal`, even to localhost-only listeners), the LAN, and every Traefik route including `*.lan` (via `traefik`): the tailnet is not a boundary for it, Tinyauth/Pocket ID and the services' own keys are. Web pages it reads can carry prompt injection, so it gets no `docker.sock`, no host binds and no access to the other containers.
 
 **Recommendations**:
 

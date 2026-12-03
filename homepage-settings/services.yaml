@@ -93,12 +93,6 @@
         description: Analyse de code
         server: my-docker
         container: sonarqube
-    - Hermes:
-        href: https://hermes.{{HOMEPAGE_VAR_PRIVATE_DOMAIN}}
-        icon: mdi-robot-outline
-        description: Assistant IA
-        server: my-docker
-        container: hermes
 
 - Metriques:
     - CPU:

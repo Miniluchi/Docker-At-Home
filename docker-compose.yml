@@ -5,7 +5,6 @@
 # - media          : Media (Jellyfin, Jellyseerr, Radarr, Sonarr, Prowlarr, qBittorrent + Gluetun, qui, Tracearr)
 # - devtools       : Developer tools (SonarQube, Pocket ID, Tinyauth)
 # - security       : Security (CrowdSec + Traefik bouncer)
-# - ai             : AI assistant (Hermes)
 # - all            : All services
 #
 # The databases (Tracearr, SonarQube) start with their
@@ -13,7 +12,7 @@
 #
 # Usage:
 # - Start a profile: docker compose --profile media up -d
-# - Start several profiles: docker compose --profile media --profile ai up -d
+# - Start several profiles: docker compose --profile media --profile devtools up -d
 # - Start everything: docker compose --profile all up -d
 # - Stop a profile: docker compose --profile media down
 
@@ -81,7 +80,6 @@ services:
     networks:
       traefik_net:
         gw_priority: 1
-      hermes_net:
     labels:
       - "com.getarcaneapp.arcane.updater=false"
     profiles:
@@ -681,49 +679,6 @@ services:
       - media
       - all
 
-  # Hermes Agent - Assistant IA. Dashboard en OIDC Pocket ID (client public PKCE).
-  # trusted_proxies (hermes_net) est dans /opt/data/config.yaml : pas de variable d'env.
-  hermes:
-    image: nousresearch/hermes-agent:latest
-    container_name: hermes
-    restart: unless-stopped
-    mem_limit: 4g
-    memswap_limit: 4g
-    command: ["gateway", "run"]
-    environment:
-      - TZ=${TZ}
-      - HERMES_DASHBOARD=1
-      - HERMES_DASHBOARD_PUBLIC_URL=https://hermes.lan.${DOMAIN_BASE}
-      - HERMES_DASHBOARD_OIDC_ISSUER=https://id.${DOMAIN_BASE}
-      - HERMES_DASHBOARD_OIDC_CLIENT_ID=hermes
-    volumes:
-      - hermes_data:/opt/data
-    extra_hosts:
-      # LM Studio natif (http://host.docker.internal:1234/v1)
-      - "host.docker.internal:host-gateway"
-    networks:
-      - hermes_net
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    # Bootstrap root (chown /opt/data) puis s6-setuidgid vers hermes
-    cap_add:
-      - CHOWN
-      - DAC_OVERRIDE
-      - FOWNER
-      - SETUID
-      - SETGID
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.hermes.rule=Host(`hermes.lan.${DOMAIN_BASE}`)"
-      - "traefik.http.routers.hermes.entrypoints=websecure"
-      - "traefik.http.services.hermes.loadbalancer.server.port=9119"
-      - "traefik.docker.network=hermes_net"
-    profiles:
-      - ai
-      - all
-
   # Pocket ID - Fournisseur OIDC (passkeys), seule base d'utilisateurs/groupes.
   # Clients et groupes gérés par terraform/pocketid.
   pocket-id:
@@ -1007,11 +962,6 @@ networks:
   traefik_net:
     name: traefik_net
     external: true
-  hermes_net:
-    name: hermes_net
-    ipam:
-      config:
-        - subnet: 172.30.51.0/24
 
 volumes:
   # Traefik
@@ -1065,6 +1015,3 @@ volumes:
   tracearr_redis_data:
   tracearr_backups:
   tracearr_images:
-
-  # Hermes Agent (config.yaml, .env, mémoire, sessions)
-  hermes_data:
