@@ -17,7 +17,7 @@ A single `docker-compose.yml` uses **profiles** to group services:
 
 ### 🌐 Public vs private (Tailscale)
 
-Only **Jellyfin**, **Seerr**, **Pocket ID** and **SonarQube** are public (`*.${DOMAIN_BASE}`, CrowdSec in front), exclusively through a Cloudflare Tunnel: no port is open on the router. Everything else lives on `*.lan.${DOMAIN_BASE}`, reachable only through the tailnet: a Tailscale sidecar shares Traefik's network namespace, so the node's `100.x` IP exposes Traefik `:443` to authorized devices. TLS uses a Let's Encrypt DNS-01 wildcard (Cloudflare provider), and SSO (Tinyauth Forward Auth, or native OIDC against Pocket ID where supported) stays on the private UIs as defense-in-depth. Full design, DNS plan and rollback: [`docs/acces-prive-tailscale.md`](docs/acces-prive-tailscale.md).
+Only **Jellyfin**, **Seerr**, **Pocket ID**, **SonarQube** and **Hermes** are public (`*.${DOMAIN_BASE}`, CrowdSec in front), exclusively through a Cloudflare Tunnel: no port is open on the router. Hermes is additionally restricted by a Cloudflare WAF rule to the IPs of the `hermes_allow` list (work + home). Everything else lives on `*.lan.${DOMAIN_BASE}`, reachable only through the tailnet: a Tailscale sidecar shares Traefik's network namespace, so the node's `100.x` IP exposes Traefik `:443` to authorized devices. TLS uses a Let's Encrypt DNS-01 wildcard (Cloudflare provider), and SSO (Tinyauth Forward Auth, or native OIDC against Pocket ID where supported) stays on the private UIs as defense-in-depth. Full design, DNS plan and rollback: [`docs/acces-prive-tailscale.md`](docs/acces-prive-tailscale.md).
 
 ### 🛡️ Cloudflare Tunnel and real client IPs
 
@@ -186,7 +186,7 @@ Issuer `https://id.${DOMAIN_BASE}` (discovery `/.well-known/openid-configuration
 - **qui** — OIDC (fully managed by Terraform; built-in login disabled, access gated on the `qui-access` group)
 - **Arcane** — OIDC (fully managed by Terraform; admin role and access gated on the `arcane-access` group)
 - **Homepage** — OIDC (fully managed by Terraform; access gated on the `homepage-access` group)
-- **Hermes** — native Hermes Agent on the Mac (gateway Webapp on `127.0.0.1:9120`, routed to `hermes.lan.${DOMAIN_BASE}` by `traefik-dynamic.yml`); OIDC handled by Hermes (fully managed by Terraform; public PKCE client, no secret; access gated on the `hermes-access` group)
+- **Hermes** — native Hermes Agent on the Mac (gateway Webapp on `127.0.0.1:9120`, routed to `hermes.${DOMAIN_BASE}` by `traefik-dynamic.yml`, public through the Cloudflare Tunnel behind a WAF IP allowlist + CrowdSec); OIDC handled by Hermes (fully managed by Terraform; public PKCE client, no secret; access gated on the `hermes-access` group)
 - **Seerr** — OIDC (client created manually in Pocket ID)
 - **Jellyfin** — OIDC via the SSO plugin (manual)
 - **SonarQube** — local login (no SAML in Pocket ID)
@@ -253,7 +253,8 @@ terraform apply
 
 - ✅ Private services reachable **only through the tailnet** (device identity = first auth layer)
 - ✅ Centralised authentication, unified users/groups, passkeys, centralised auth logs
-- ✅ CrowdSec + Traefik bouncer on the remaining public edge (jellyfin/seerr/id/pdf)
+- ✅ CrowdSec + Traefik bouncer on the remaining public edge (jellyfin/seerr/id/pdf/hermes)
+- ✅ Hermes (shell access to the Mac mini once signed in) only answers IPs from the Cloudflare `hermes_allow` list; on the move, go out through the Mac mini as Tailscale exit node
 - ⚠️ **Single point of failure (assumed)**: if Pocket ID is down, every Forward Auth / OIDC **web UI** is inaccessible (Tinyauth too for Forward Auth); the `/api` routes stay up
 - ⚠️ Arr **web UIs** (`AuthenticationMethod=External`) have no protection of their own without Tinyauth — mitigated by the tailnet boundary
 - ⚠️ The `/api` routes (and qui's `/proxy/<key>`) bypass Tinyauth and rely on the tailnet + the service's own key/token. Keep those keys secret and qBittorrent's WebUI auth enabled.

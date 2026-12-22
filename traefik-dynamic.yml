@@ -27,6 +27,16 @@ http:
         - websecure
       service: hermes
 
+    # Hermes public (Cloudflare Tunnel) : règle WAF Cloudflare en liste d'IP
+    # autorisées ($hermes_allow), CrowdSec + AppSec, puis login OIDC Pocket ID
+    hermes-public:
+      rule: "Host(`hermes.{{ env "DOMAIN_BASE" }}`)"
+      entryPoints:
+        - websecure
+      service: hermes
+      middlewares:
+        - crowdsec-bouncer
+
   services:
     jellyfin:
       loadBalancer:

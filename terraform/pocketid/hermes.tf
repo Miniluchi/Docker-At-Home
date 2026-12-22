@@ -1,5 +1,7 @@
 # Hermes natif (Webapp de la gateway, routée par traefik-dynamic.yml) : client public PKCE
-# (Hermes ne gère pas les client secrets).
+# (Hermes ne gère pas les client secrets). Public via Cloudflare Tunnel (hermes.<domaine>) ;
+# le callback .lan reste jusqu'à validation (rollback). Hermes ne vérifie pas les groupes :
+# seul allowed_user_groups filtre.
 
 resource "pocketid_group" "hermes" {
   name          = "hermes-access"
@@ -7,10 +9,13 @@ resource "pocketid_group" "hermes" {
 }
 
 resource "pocketid_client" "hermes" {
-  name                = "Hermes"
-  client_id           = "hermes"
-  is_public           = true
-  pkce_enabled        = true
-  callback_urls       = ["https://hermes.lan.${var.domain_base}/auth/callback"]
+  name         = "Hermes"
+  client_id    = "hermes"
+  is_public    = true
+  pkce_enabled = true
+  callback_urls = [
+    "https://hermes.${var.domain_base}/auth/callback",
+    "https://hermes.lan.${var.domain_base}/auth/callback",
+  ]
   allowed_user_groups = [pocketid_group.hermes.id]
 }
