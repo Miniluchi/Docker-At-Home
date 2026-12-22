@@ -77,7 +77,6 @@ docker compose --profile media restart
 - **Tinyauth** — Traefik Forward Auth, login delegated to Pocket ID
 - **Homepage** — Landing dashboard on `lan.${DOMAIN_BASE}`, native OIDC login against Pocket ID
 - **CrowdSec** — Intrusion detection; feeds the Traefik bouncer middleware on the public routers
-- **ntfy** — Push notifications on `ntfy.lan.${DOMAIN_BASE}` (Hermes delivers there); no Tinyauth since the mobile app and Hermes speak the ntfy API, the tailnet is the boundary. iOS push goes through the `ntfy.sh` upstream (poll request only, no content), then the phone fetches the message from the server, so it must be on the tailnet ([binwiederhier/ntfy](https://github.com/binwiederhier/ntfy))
 
 ### 📊 dashboard
 
