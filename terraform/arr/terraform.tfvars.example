@@ -27,10 +27,6 @@ prowlarr_qbt_url_base = "/proxy/REMPLACER_PAR_LA_CLE_PROWLARR"
 radarr_qbt_category   = "radarr"
 sonarr_qbt_category   = "sonarr"
 
-# Telegram.
-telegram_bot_token = "123456789:REMPLACER_PAR_LE_TOKEN_DU_BOT"
-telegram_chat_id   = "REMPLACER_PAR_LE_CHAT_ID"
-
 # Profils de qualité.
 radarr_profile_language = "French" # "Any" pour laisser les custom formats décider
 
@@ -47,13 +43,10 @@ indexer_import_ids = {
 }
 
 # IDs d'import (voir imports.tf) : vide = créé, renseigné = adopté.
-radarr_root_folder_import_id             = ""
-radarr_download_client_import_id         = ""
-sonarr_root_folder_import_id             = ""
-sonarr_download_client_import_id         = ""
-prowlarr_download_client_import_id       = ""
-prowlarr_application_radarr_import_id    = ""
-prowlarr_application_sonarr_import_id    = ""
-prowlarr_notification_telegram_import_id = ""
-radarr_notification_telegram_import_id   = ""
-sonarr_notification_telegram_import_id   = ""
+radarr_root_folder_import_id          = ""
+radarr_download_client_import_id      = ""
+sonarr_root_folder_import_id          = ""
+sonarr_download_client_import_id      = ""
+prowlarr_download_client_import_id    = ""
+prowlarr_application_radarr_import_id = ""
+prowlarr_application_sonarr_import_id = ""

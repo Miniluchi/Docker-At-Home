@@ -115,18 +115,6 @@ variable "sonarr_qbt_category" {
   default     = "sonarr"
 }
 
-variable "telegram_bot_token" {
-  type        = string
-  description = "Token du bot Telegram."
-  sensitive   = true
-}
-
-variable "telegram_chat_id" {
-  type        = string
-  description = "Chat ID Telegram destinataire."
-  sensitive   = true
-}
-
 variable "radarr_profile_language" {
   type        = string
   description = "Langue des profils Radarr ('Any' pour laisser les custom formats décider)."
@@ -188,23 +176,5 @@ variable "prowlarr_application_radarr_import_id" {
 variable "prowlarr_application_sonarr_import_id" {
   type        = string
   description = "ID de l'application Prowlarr->Sonarr existante à adopter."
-  default     = ""
-}
-
-variable "prowlarr_notification_telegram_import_id" {
-  type        = string
-  description = "ID de la notification Telegram Prowlarr existante à adopter."
-  default     = ""
-}
-
-variable "radarr_notification_telegram_import_id" {
-  type        = string
-  description = "ID de la notification Telegram Radarr existante à adopter."
-  default     = ""
-}
-
-variable "sonarr_notification_telegram_import_id" {
-  type        = string
-  description = "ID de la notification Telegram Sonarr existante à adopter."
   default     = ""
 }

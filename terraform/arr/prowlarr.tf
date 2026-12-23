@@ -1,4 +1,4 @@
-# Prowlarr (download client, applications, notifications). Indexeurs : indexers.tf.
+# Prowlarr (download client, applications). Indexeurs : indexers.tf.
 
 resource "prowlarr_download_client_qbittorrent" "qbittorrent" {
   name     = "qBittorrent"
@@ -30,18 +30,6 @@ resource "prowlarr_application_sonarr" "sonarr" {
   api_key               = var.sonarr_api_key
   sync_categories       = [5000, 5010, 5020, 5030, 5040, 5045, 5050, 5090]
   anime_sync_categories = [5070]
-}
-
-resource "prowlarr_notification_telegram" "telegram" {
-  name      = "Telegram"
-  bot_token = var.telegram_bot_token
-  chat_id   = var.telegram_chat_id
-
-  on_grab                 = true
-  on_health_issue         = true
-  on_application_update   = true
-  include_health_warnings = true
-  include_manual_grabs    = true
 }
 
 output "prowlarr_application_ids" {

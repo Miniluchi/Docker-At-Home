@@ -227,23 +227,6 @@ resource "restapi_object" "radarr_ui" {
   })
 }
 
-resource "radarr_notification_telegram" "telegram" {
-  name      = "Telegram"
-  bot_token = var.telegram_bot_token
-  chat_id   = var.telegram_chat_id
-
-  on_grab                          = true
-  on_download                      = true
-  on_upgrade                       = true
-  on_movie_added                   = false
-  on_movie_delete                  = true
-  on_movie_file_delete             = false
-  on_movie_file_delete_for_upgrade = false
-  on_health_issue                  = true
-  on_application_update            = true
-  include_health_warnings          = true
-}
-
 output "radarr_quality_profile_ids" {
   description = "IDs des profils de qualité Radarr (à reporter dans Radarr/Jellyseerr)."
   value = {

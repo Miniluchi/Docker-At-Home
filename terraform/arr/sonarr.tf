@@ -190,22 +190,6 @@ resource "sonarr_naming" "naming" {
   anime_episode_format       = "{Series TitleYear} - S{season:00}E{episode:00} - {absolute:000} - {Episode CleanTitle:90} {[Custom Formats]}{[Quality Full]}{[Mediainfo AudioCodec}{ Mediainfo AudioChannels]}{[MediaInfo VideoDynamicRangeType]}{[Mediainfo VideoCodec]}{-Release Group}"
 }
 
-resource "sonarr_notification_telegram" "telegram" {
-  name      = "Telegram"
-  bot_token = var.telegram_bot_token
-  chat_id   = var.telegram_chat_id
-
-  on_grab                            = true
-  on_download                        = true
-  on_upgrade                         = true
-  on_series_delete                   = true
-  on_episode_file_delete             = false
-  on_episode_file_delete_for_upgrade = false
-  on_health_issue                    = true
-  on_application_update              = true
-  include_health_warnings            = true
-}
-
 output "sonarr_quality_profile_ids" {
   description = "IDs des profils de qualité Sonarr (à reporter dans Sonarr/Jellyseerr)."
   value = {
