@@ -49,6 +49,10 @@ data "radarr_language" "profile" {
   name = var.radarr_profile_language
 }
 
+data "radarr_quality" "webdl_720p" { name = "WEBDL-720p" }
+data "radarr_quality" "webrip_720p" { name = "WEBRip-720p" }
+data "radarr_quality" "bluray_720p" { name = "Bluray-720p" }
+
 data "radarr_quality" "hdtv_1080p" { name = "HDTV-1080p" }
 data "radarr_quality" "webdl_1080p" { name = "WEBDL-1080p" }
 data "radarr_quality" "webrip_1080p" { name = "WEBRip-1080p" }
@@ -109,6 +113,55 @@ resource "radarr_quality_profile" "movies_2160p" {
     { qualities = [data.radarr_quality.remux_2160p] },
   ]
 
+  format_items = local.radarr_format_items_2160p
+}
+
+# 4K, sinon 1080p, sinon 720p. quality_groups va du meilleur au moins bon.
+# Un groupe par résolution + cutoff_format_score = 0 : seul un gain de résolution
+# déclenche un upgrade, jusqu'à la 4K ; jamais de remplacement à résolution égale.
+resource "radarr_quality_profile" "movies_auto" {
+  name                = "FR-Auto"
+  upgrade_allowed     = true
+  cutoff              = 3001
+  min_format_score    = 50
+  cutoff_format_score = 0
+  language            = data.radarr_language.profile
+
+  quality_groups = [
+    {
+      id   = 3001
+      name = "4K"
+      qualities = [
+        data.radarr_quality.hdtv_2160p,
+        data.radarr_quality.webdl_2160p,
+        data.radarr_quality.webrip_2160p,
+        data.radarr_quality.bluray_2160p,
+        data.radarr_quality.remux_2160p,
+      ]
+    },
+    {
+      id   = 3002
+      name = "1080p"
+      qualities = [
+        data.radarr_quality.hdtv_1080p,
+        data.radarr_quality.webdl_1080p,
+        data.radarr_quality.webrip_1080p,
+        data.radarr_quality.bluray_1080p,
+        data.radarr_quality.remux_1080p,
+      ]
+    },
+    {
+      id   = 3003
+      name = "720p"
+      qualities = [
+        data.radarr_quality.webdl_720p,
+        data.radarr_quality.webrip_720p,
+        data.radarr_quality.bluray_720p,
+      ]
+    },
+  ]
+
+  # Scores HDR/DV conservés : ils ne départagent que les releases d'un même groupe.
   format_items = local.radarr_format_items_2160p
 }
 
@@ -195,6 +248,7 @@ output "radarr_quality_profile_ids" {
   value = {
     "FR-1080p" = radarr_quality_profile.movies_1080p.id
     "FR-2160p" = radarr_quality_profile.movies_2160p.id
+    "FR-Auto"  = radarr_quality_profile.movies_auto.id
   }
 }
 
