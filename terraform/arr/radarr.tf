@@ -143,6 +143,36 @@ resource "radarr_naming" "naming" {
   standard_movie_format      = "{Movie CleanTitle} {(Release Year)} [tmdb-{TmdbId}] - {edition-{Edition Tags}} {[MediaInfo 3D]}{[Custom Formats]}{[Quality Full]}{[Mediainfo AudioCodec}{ Mediainfo AudioChannels]}{[MediaInfo VideoDynamicRangeType]}{[MediaInfo VideoCodec]}{-Release Group}"
 }
 
+# Titres et résumés des films en français (UI, API et clients type Helmarr).
+data "radarr_language" "movie_info" {
+  name = "French"
+}
+
+# Pas de ressource UI dans devopsarr/radarr. L'objet existe toujours (id 1) :
+# création = PUT, destruction = simple GET. Le PUT attend l'objet complet.
+resource "restapi_object" "radarr_ui" {
+  provider       = restapi.radarr
+  path           = "/api/v3/config/ui"
+  create_method  = "PUT"
+  create_path    = "/api/v3/config/ui/{id}"
+  destroy_method = "GET"
+
+  data = jsonencode({
+    firstDayOfWeek           = 0
+    calendarWeekColumnHeader = "ddd M/D"
+    movieRuntimeFormat       = "hoursMinutes"
+    shortDateFormat          = "MMM D YYYY"
+    longDateFormat           = "dddd, MMMM D YYYY"
+    timeFormat               = "h(:mm)a"
+    showRelativeDates        = true
+    enableColorImpairedMode  = false
+    movieInfoLanguage        = tonumber(data.radarr_language.movie_info.id)
+    uiLanguage               = 1
+    theme                    = "auto"
+    id                       = 1
+  })
+}
+
 resource "radarr_notification_telegram" "telegram" {
   name      = "Telegram"
   bot_token = var.telegram_bot_token

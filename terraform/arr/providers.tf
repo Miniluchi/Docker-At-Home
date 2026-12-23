@@ -15,6 +15,11 @@ terraform {
       source  = "devopsarr/prowlarr"
       version = "~> 3.2"
     }
+    # API REST générique : réglages absents des providers devopsarr (UI Radarr).
+    restapi = {
+      source  = "Mastercard/restapi"
+      version = "~> 3.0"
+    }
   }
 }
 
@@ -33,4 +38,15 @@ provider "sonarr" {
 provider "prowlarr" {
   url     = var.prowlarr_url
   api_key = var.prowlarr_api_key
+}
+
+provider "restapi" {
+  alias                = "radarr"
+  uri                  = var.radarr_url
+  write_returns_object = true
+
+  headers = {
+    "X-Api-Key"    = var.radarr_api_key
+    "Content-Type" = "application/json"
+  }
 }
