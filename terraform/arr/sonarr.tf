@@ -44,6 +44,10 @@ locals {
 }
 
 # NB : les Remux Sonarr s'appellent « Bluray-1080p/2160p Remux » (≠ Radarr).
+data "sonarr_quality" "webdl_720p" { name = "WEBDL-720p" }
+data "sonarr_quality" "webrip_720p" { name = "WEBRip-720p" }
+data "sonarr_quality" "bluray_720p" { name = "Bluray-720p" }
+
 data "sonarr_quality" "hdtv_1080p" { name = "HDTV-1080p" }
 data "sonarr_quality" "webdl_1080p" { name = "WEBDL-1080p" }
 data "sonarr_quality" "webrip_1080p" { name = "WEBRip-1080p" }
@@ -106,6 +110,51 @@ resource "sonarr_quality_profile" "series_2160p" {
   format_items = local.sonarr_format_items_2160p
 }
 
+# 4K, sinon 1080p, sinon 720p : même logique que FR-Auto côté Radarr (radarr.tf).
+resource "sonarr_quality_profile" "series_auto" {
+  name                = "FR-Auto"
+  upgrade_allowed     = true
+  cutoff              = 3001
+  min_format_score    = 50
+  cutoff_format_score = 0
+
+  quality_groups = [
+    {
+      id   = 3001
+      name = "4K"
+      qualities = [
+        data.sonarr_quality.hdtv_2160p,
+        data.sonarr_quality.webdl_2160p,
+        data.sonarr_quality.webrip_2160p,
+        data.sonarr_quality.bluray_2160p,
+        data.sonarr_quality.remux_2160p,
+      ]
+    },
+    {
+      id   = 3002
+      name = "1080p"
+      qualities = [
+        data.sonarr_quality.hdtv_1080p,
+        data.sonarr_quality.webdl_1080p,
+        data.sonarr_quality.webrip_1080p,
+        data.sonarr_quality.bluray_1080p,
+        data.sonarr_quality.remux_1080p,
+      ]
+    },
+    {
+      id   = 3003
+      name = "720p"
+      qualities = [
+        data.sonarr_quality.webdl_720p,
+        data.sonarr_quality.webrip_720p,
+        data.sonarr_quality.bluray_720p,
+      ]
+    },
+  ]
+
+  format_items = local.sonarr_format_items_2160p
+}
+
 # Media management + naming : valeurs recommandées TRASH.
 resource "sonarr_media_management" "config" {
   chmod_folder                = "755"
@@ -162,6 +211,7 @@ output "sonarr_quality_profile_ids" {
   value = {
     "FR-1080p" = sonarr_quality_profile.series_1080p.id
     "FR-2160p" = sonarr_quality_profile.series_2160p.id
+    "FR-Auto"  = sonarr_quality_profile.series_auto.id
   }
 }
 
