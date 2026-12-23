@@ -66,6 +66,7 @@ data "radarr_quality" "bluray_2160p" { name = "Bluray-2160p" }
 data "radarr_quality" "remux_2160p" { name = "Remux-2160p" }
 
 # Pas d'upgrade : la première version importée est gardée (cutoff inopérant tant que upgrade_allowed = false).
+# quality_groups va du meilleur au moins bon.
 resource "radarr_quality_profile" "movies_1080p" {
   name                = "FR-1080p"
   upgrade_allowed     = false
@@ -75,7 +76,8 @@ resource "radarr_quality_profile" "movies_1080p" {
   language            = data.radarr_language.profile
 
   quality_groups = [
-    { qualities = [data.radarr_quality.hdtv_1080p] },
+    { qualities = [data.radarr_quality.remux_1080p] },
+    { qualities = [data.radarr_quality.bluray_1080p] },
     {
       id   = 1001
       name = "WEB 1080p"
@@ -84,8 +86,7 @@ resource "radarr_quality_profile" "movies_1080p" {
         data.radarr_quality.webrip_1080p,
       ]
     },
-    { qualities = [data.radarr_quality.bluray_1080p] },
-    { qualities = [data.radarr_quality.remux_1080p] },
+    { qualities = [data.radarr_quality.hdtv_1080p] },
   ]
 
   format_items = local.radarr_format_items_1080p
@@ -100,7 +101,8 @@ resource "radarr_quality_profile" "movies_2160p" {
   language            = data.radarr_language.profile
 
   quality_groups = [
-    { qualities = [data.radarr_quality.hdtv_2160p] },
+    { qualities = [data.radarr_quality.remux_2160p] },
+    { qualities = [data.radarr_quality.bluray_2160p] },
     {
       id   = 2001
       name = "WEB 2160p"
@@ -109,8 +111,7 @@ resource "radarr_quality_profile" "movies_2160p" {
         data.radarr_quality.webrip_2160p,
       ]
     },
-    { qualities = [data.radarr_quality.bluray_2160p] },
-    { qualities = [data.radarr_quality.remux_2160p] },
+    { qualities = [data.radarr_quality.hdtv_2160p] },
   ]
 
   format_items = local.radarr_format_items_2160p

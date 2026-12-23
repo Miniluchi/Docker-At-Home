@@ -57,6 +57,7 @@ data "sonarr_quality" "bluray_2160p" { name = "Bluray-2160p" }
 data "sonarr_quality" "remux_2160p" { name = "Bluray-2160p Remux" }
 
 # Pas d'upgrade : la première version importée est gardée (cutoff inopérant tant que upgrade_allowed = false).
+# quality_groups va du meilleur au moins bon.
 resource "sonarr_quality_profile" "series_1080p" {
   name                = "FR-1080p"
   upgrade_allowed     = false
@@ -65,7 +66,8 @@ resource "sonarr_quality_profile" "series_1080p" {
   cutoff_format_score = 110
 
   quality_groups = [
-    { qualities = [data.sonarr_quality.hdtv_1080p] },
+    { qualities = [data.sonarr_quality.remux_1080p] },
+    { qualities = [data.sonarr_quality.bluray_1080p] },
     {
       id   = 1001
       name = "WEB 1080p"
@@ -74,8 +76,7 @@ resource "sonarr_quality_profile" "series_1080p" {
         data.sonarr_quality.webrip_1080p,
       ]
     },
-    { qualities = [data.sonarr_quality.bluray_1080p] },
-    { qualities = [data.sonarr_quality.remux_1080p] },
+    { qualities = [data.sonarr_quality.hdtv_1080p] },
   ]
 
   format_items = local.sonarr_format_items_1080p
@@ -89,7 +90,8 @@ resource "sonarr_quality_profile" "series_2160p" {
   cutoff_format_score = 110
 
   quality_groups = [
-    { qualities = [data.sonarr_quality.hdtv_2160p] },
+    { qualities = [data.sonarr_quality.remux_2160p] },
+    { qualities = [data.sonarr_quality.bluray_2160p] },
     {
       id   = 2001
       name = "WEB 2160p"
@@ -98,8 +100,7 @@ resource "sonarr_quality_profile" "series_2160p" {
         data.sonarr_quality.webrip_2160p,
       ]
     },
-    { qualities = [data.sonarr_quality.bluray_2160p] },
-    { qualities = [data.sonarr_quality.remux_2160p] },
+    { qualities = [data.sonarr_quality.hdtv_2160p] },
   ]
 
   format_items = local.sonarr_format_items_2160p
