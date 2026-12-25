@@ -10,6 +10,7 @@ A single `docker-compose.yml` uses **profiles** to group services:
 - **media** — Jellyfin, Seerr, Radarr, Sonarr, Prowlarr, qBittorrent + Gluetun, qui, Tracearr
 - **devtools** — SonarQube, Pocket ID, Tinyauth
 - **security** — CrowdSec
+- **tools** — openGym, Pocket ID
 - **all** — Every service
 
 > The databases (Tracearr, SonarQube) start with their parent service.
@@ -99,6 +100,10 @@ docker compose --profile media restart
 
 - **CrowdSec** — Behaviour-based intrusion detection; blocks flagged IPs on the public routers (jellyfin/seerr/id/pdf)
 
+### 🏋️ tools
+
+- **openGym** — Workout and body-weight tracker, OIDC via Pocket ID, with an iPhone and Apple Watch app that syncs over the tailnet ([DuarteSantos8/openGym](https://github.com/DuarteSantos8/openGym))
+
 ## 📂 Media layout
 
 Unified layout under `${MEDIA_PATH}`:
@@ -180,6 +185,7 @@ Issuer `https://id.${DOMAIN_BASE}` (discovery `/.well-known/openid-configuration
 - **qui** — OIDC (fully managed by Terraform; built-in login disabled, access gated on the `qui-access` group)
 - **Arcane** — OIDC (fully managed by Terraform; admin role and access gated on the `arcane-access` group)
 - **Hermes** — native Hermes Agent on the Mac (gateway Webapp on `127.0.0.1:9120`, routed to `hermes.${DOMAIN_BASE}` by `traefik-dynamic.yml`, public through the Cloudflare Tunnel behind a WAF IP allowlist + CrowdSec); OIDC handled by Hermes (fully managed by Terraform; public PKCE client, no secret; access gated on the `hermes-access` group)
+- **openGym** — OIDC (fully managed by Terraform; the only way to sign in, access gated on the `opengym-access` group; the first profile created becomes admin)
 - **Seerr**, **Jellyfin** — local login (launcher shortcut only)
 - **SonarQube** — local login (no SAML in Pocket ID)
 
@@ -197,7 +203,7 @@ Two independent modules under `terraform/`:
 | File                                               | Purpose                                                                  |
 | -------------------------------------------------- | ------------------------------------------------------------------------ |
 | `providers.tf`, `variables.tf`, `terraform.tfvars` | Provider + connection (Pocket ID URL & API key, `domain_base`)           |
-| `qui.tf`, `arcane.tf`, `tracearr.tf`, `hermes.tf` | OIDC clients (+ `<app>-access` group, generated env file) |
+| `qui.tf`, `arcane.tf`, `tracearr.tf`, `hermes.tf`, `opengym.tf` | OIDC clients (+ `<app>-access` group, generated env file) |
 | `launcher.tf`                                      | *My apps* shortcuts for apps without native OIDC (no callback URL, so they cannot sign anyone in) |
 | `forward_auth.tf`                                  | `<service>-access` groups + the single `tinyauth` client (`generated/tinyauth.env`) |
 

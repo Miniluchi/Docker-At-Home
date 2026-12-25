@@ -4,6 +4,7 @@
 # - media          : Media (Jellyfin, Jellyseerr, Radarr, Sonarr, Prowlarr, qBittorrent + Gluetun, qui, Tracearr)
 # - devtools       : Developer tools (SonarQube, Pocket ID, Tinyauth)
 # - security       : Security (CrowdSec + Traefik bouncer)
+# - tools          : Personal apps (openGym, Pocket ID)
 # - all            : All services
 #
 # The databases (Tracearr, SonarQube) start with their
@@ -720,6 +721,7 @@ services:
     profiles:
       - infrastructure
       - devtools
+      - tools
       - all
 
   # Tinyauth - Forward auth Traefik, login délégué à Pocket ID (pas d'utilisateurs locaux).
@@ -859,6 +861,90 @@ services:
       - devtools
       - all
 
+  # openGym - Suivi de musculation (https://github.com/DuarteSantos8/openGym)
+  opengym-api:
+    image: ghcr.io/duartesantos8/opengym-api:latest
+    container_name: opengym-api
+    restart: unless-stopped
+    read_only: true
+    mem_limit: 256m
+    memswap_limit: 256m
+    # OIDC_ISSUER / _CLIENT_ID / _CLIENT_SECRET / _ALLOWED_GROUPS fournis par Terraform
+    # (cf. terraform/pocketid/generated/opengym.env)
+    env_file:
+      - ./terraform/pocketid/generated/opengym.env
+    # Healthcheck fourni par l'image (/api/health)
+    environment:
+      - TZ=${TZ}
+      - PORT=3000
+      - DATA_DIR=/data
+      # Joignable seulement via opengym, qui réécrit X-Forwarded-For
+      - TRUST_PROXY=1
+      - RP_ID=gym.lan.${DOMAIN_BASE}
+      - RP_NAME=openGym
+      - ORIGIN=https://gym.lan.${DOMAIN_BASE}
+      - DEFAULT_LANG=fr
+      # Pocket ID seule porte d'entrée ; le premier profil créé devient admin
+      - OIDC_LABEL=Pocket ID
+      - OIDC_SCOPES=openid profile email groups
+      - OIDC_ONLY=1
+      - ALLOW_GUEST=0
+      - FIRST_USER_ADMIN=1
+    volumes:
+      - opengym_data:/data
+    tmpfs:
+      - /tmp
+    networks:
+      - traefik_net
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      pocket-id:
+        condition: service_healthy
+    profiles:
+      - tools
+      - all
+
+  opengym:
+    image: ghcr.io/duartesantos8/opengym-web:latest
+    container_name: opengym
+    restart: unless-stopped
+    read_only: true
+    mem_limit: 128m
+    memswap_limit: 128m
+    # Healthcheck fourni par l'image
+    environment:
+      - TZ=${TZ}
+      - BACKEND=opengym-api
+      - PORT=3000
+    # nginx (uid 101) écrit sa configuration au démarrage
+    tmpfs:
+      - /tmp
+      - /etc/nginx/conf.d:uid=101,gid=101
+      - /var/cache/nginx:uid=101,gid=101
+    networks:
+      - traefik_net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.opengym.rule=Host(`gym.lan.${DOMAIN_BASE}`)"
+      - "traefik.http.routers.opengym.entrypoints=websecure"
+      - "traefik.http.services.opengym.loadbalancer.server.port=80"
+      - "traefik.docker.network=traefik_net"
+      # Privé (tailnet), OIDC géré par openGym. Pas de Tinyauth ni de middleware CORS :
+      # l'app iPhone appelle /api avec son propre jeton.
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      opengym-api:
+        condition: service_healthy
+    profiles:
+      - tools
+      - all
+
   # CrowdSec - Security Engine (IPS collaboratif)
   crowdsec:
     image: crowdsecurity/crowdsec:latest
@@ -945,6 +1031,9 @@ volumes:
   sonarqube_extensions:
   sonarqube_logs:
   sonarqube_postgres_data:
+
+  # openGym
+  opengym_data:
 
   # CrowdSec
   crowdsec_config:
