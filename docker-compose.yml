@@ -1,7 +1,6 @@
 # Docker Compose with profiles
 # Available profiles:
-# - infrastructure : Core services (Traefik, Arcane, Pocket ID, Tinyauth, Homepage, Glances, CrowdSec)
-# - dashboard      : Dashboards (Homepage)
+# - infrastructure : Core services (Traefik, Arcane, Pocket ID, Tinyauth, Glances, CrowdSec)
 # - media          : Media (Jellyfin, Jellyseerr, Radarr, Sonarr, Prowlarr, qBittorrent + Gluetun, qui, Tracearr)
 # - devtools       : Developer tools (SonarQube, Pocket ID, Tinyauth)
 # - security       : Security (CrowdSec + Traefik bouncer)
@@ -777,67 +776,6 @@ services:
       - devtools
       - all
 
-  # Homepage - Dashboard léger
-  homepage:
-    image: ghcr.io/gethomepage/homepage:latest
-    container_name: homepage
-    restart: "on-failure:2"
-    mem_limit: 256m
-    memswap_limit: 256m
-    depends_on:
-      pocket-id:
-        condition: service_healthy
-    networks:
-      - traefik_net
-    extra_hosts:
-      # Widget Glances : Glances tourne nativement sur l'hôte (port 61208)
-      - "host.docker.internal:host-gateway"
-    volumes:
-      - ./homepage-settings/services.yaml:/app/config/services.yaml
-      - ./homepage-settings/settings.yaml:/app/config/settings.yaml
-      - ./homepage-settings/widgets.yaml:/app/config/widgets.yaml
-      - ./homepage-settings/docker.yaml:/app/config/docker.yaml
-      - homepage_config:/app/config
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ${MEDIA_PATH}:/mnt/media:ro
-    # HOMEPAGE_OIDC_ISSUER / _CLIENT_ID / _CLIENT_SECRET fournis par Terraform
-    # (cf. terraform/pocketid/generated/homepage.env)
-    env_file:
-      - ./terraform/pocketid/generated/homepage.env
-    environment:
-      - TZ=${TZ}
-      - HOMEPAGE_ALLOWED_HOSTS=lan.${DOMAIN_BASE}
-      # Domaine public (liens jellyfin/seerr/auth) et zone privée tailnet (le reste)
-      - HOMEPAGE_VAR_DOMAIN=${DOMAIN_BASE}
-      - HOMEPAGE_VAR_PRIVATE_DOMAIN=lan.${DOMAIN_BASE}
-      - HOMEPAGE_VAR_RADARR_API_KEY=${RADARR_API_KEY}
-      - HOMEPAGE_VAR_SONARR_API_KEY=${SONARR_API_KEY}
-      # Widget CrowdSec : machine LAPI dédiée (cscli machines add homepage)
-      - HOMEPAGE_VAR_CROWDSEC_USERNAME=${CROWDSEC_HOMEPAGE_USERNAME}
-      - HOMEPAGE_VAR_CROWDSEC_PASSWORD=${CROWDSEC_HOMEPAGE_PASSWORD}
-      # Widget qui : qBittorrent interrogé directement (netns gluetun)
-      - HOMEPAGE_VAR_QBT_USER=${QBT_USER}
-      - HOMEPAGE_VAR_QBT_PASSWORD=${QBT_PASS}
-      # Auth native OIDC (Homepage >= 2.0) : remplace le forward auth Traefik.
-      # AUTO_LOGIN garde la redirection transparente vers Pocket ID qu'offrait le proxy.
-      - HOMEPAGE_AUTH_ENABLED=true
-      - HOMEPAGE_AUTH_SECRET=${HOMEPAGE_AUTH_SECRET:?homepage auth secret required}
-      - HOMEPAGE_EXTERNAL_URL=https://lan.${DOMAIN_BASE}
-      - HOMEPAGE_OIDC_NAME=Pocket ID
-      - HOMEPAGE_OIDC_AUTO_LOGIN=true
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.homepage.rule=Host(`lan.${DOMAIN_BASE}`)"
-      - "traefik.http.routers.homepage.entrypoints=websecure"
-      - "traefik.http.services.homepage.loadbalancer.server.port=3000"
-      - "traefik.docker.network=traefik_net"
-      # Privé (tailnet) : pas de forward auth ici, Homepage porte son propre OIDC
-      # (les callbacks /api/auth/* doivent atteindre Homepage sans interception).
-    profiles:
-      - dashboard
-      - infrastructure
-      - all
-
   # SonarQube - Analyse de code
   sonarqube:
     image: sonarqube:community
@@ -971,9 +909,6 @@ volumes:
 
   # Tailscale (état du nœud dah-proxy — doit persister pour garder l'identité)
   dah_proxy_state:
-
-  # Homepage
-  homepage_config:
 
   # Arcane
   arcane_data:

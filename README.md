@@ -6,8 +6,7 @@ Self-hosted Docker stack for home services, organised by functional profiles.
 
 A single `docker-compose.yml` uses **profiles** to group services:
 
-- **infrastructure** — Traefik, Tailscale, Arcane, Pocket ID, Tinyauth, Homepage, CrowdSec
-- **dashboard** — Homepage
+- **infrastructure** — Traefik, Tailscale, Arcane, Pocket ID, Tinyauth, CrowdSec
 - **media** — Jellyfin, Seerr, Radarr, Sonarr, Prowlarr, qBittorrent + Gluetun, qui, Tracearr
 - **devtools** — SonarQube, Pocket ID, Tinyauth
 - **security** — CrowdSec
@@ -75,12 +74,7 @@ docker compose --profile media restart
 - **Arcane** — Docker management UI (OIDC SSO via Pocket ID) and image updates: daily check + automatic digest updates (schedules set in the UI, *Environments → Local Docker → Automations*); infra (Traefik, Tailscale, CrowdSec, Pocket ID, Tinyauth, PostgreSQL, Gluetun, Arcane) is notify-only via the `com.getarcaneapp.arcane.updater=false` label ([getarcaneapp/arcane](https://github.com/getarcaneapp/arcane))
 - **Pocket ID** — OIDC identity provider (passkeys), single user/group directory (SQLite)
 - **Tinyauth** — Traefik Forward Auth, login delegated to Pocket ID
-- **Homepage** — Landing dashboard on `lan.${DOMAIN_BASE}`, native OIDC login against Pocket ID
 - **CrowdSec** — Intrusion detection; feeds the Traefik bouncer middleware on the public routers
-
-### 📊 dashboard
-
-- **Homepage** — Dashboard with customisable widgets, protected by Pocket ID SSO
 
 ### 🎬 media
 
@@ -185,7 +179,6 @@ Issuer `https://id.${DOMAIN_BASE}` (discovery `/.well-known/openid-configuration
 
 - **qui** — OIDC (fully managed by Terraform; built-in login disabled, access gated on the `qui-access` group)
 - **Arcane** — OIDC (fully managed by Terraform; admin role and access gated on the `arcane-access` group)
-- **Homepage** — OIDC (fully managed by Terraform; access gated on the `homepage-access` group)
 - **Hermes** — native Hermes Agent on the Mac (gateway Webapp on `127.0.0.1:9120`, routed to `hermes.${DOMAIN_BASE}` by `traefik-dynamic.yml`, public through the Cloudflare Tunnel behind a WAF IP allowlist + CrowdSec); OIDC handled by Hermes (fully managed by Terraform; public PKCE client, no secret; access gated on the `hermes-access` group)
 - **Seerr** — OIDC (client created manually in Pocket ID)
 - **Jellyfin** — OIDC via the SSO plugin (manual)
@@ -205,7 +198,7 @@ Two independent modules under `terraform/`:
 | File                                               | Purpose                                                                  |
 | -------------------------------------------------- | ------------------------------------------------------------------------ |
 | `providers.tf`, `variables.tf`, `terraform.tfvars` | Provider + connection (Pocket ID URL & API key, `domain_base`)           |
-| `homepage.tf`, `qui.tf`, `arcane.tf`, `tracearr.tf`, `hermes.tf` | OIDC clients (+ `<app>-access` group, generated env file) |
+| `qui.tf`, `arcane.tf`, `tracearr.tf`, `hermes.tf` | OIDC clients (+ `<app>-access` group, generated env file) |
 | `forward_auth.tf`                                  | `<service>-access` groups + the single `tinyauth` client (`generated/tinyauth.env`) |
 
 `client_secret` is only readable at creation and lives in the state: keep `terraform.tfstate` out of git (it is).

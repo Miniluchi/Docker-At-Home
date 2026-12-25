@@ -43,15 +43,6 @@ SONARQUBE_POSTGRES_DB={{ pass://Docker-At-Home/SonarQube/SONARQUBE_POSTGRES_DB }
 # CrowdSec
 CROWDSEC_BOUNCER_API_KEY={{ pass://Docker-At-Home/CrowdSec/CROWDSEC_BOUNCER_API_KEY }}
 CROWDSEC_ENROLL_KEY={{ pass://Docker-At-Home/CrowdSec/CROWDSEC_ENROLL_KEY }}
-# Machine LAPI dédiée au widget Homepage (cscli machines add homepage --password ... -f -)
-CROWDSEC_HOMEPAGE_USERNAME=homepage
-CROWDSEC_HOMEPAGE_PASSWORD={{ pass://Docker-At-Home/CrowdSec/CROWDSEC_HOMEPAGE_PASSWORD }}
-
-# Homepage
-RADARR_API_KEY={{ pass://Docker-At-Home/Homepage/RADARR_API_KEY }}
-SONARR_API_KEY={{ pass://Docker-At-Home/Homepage/SONARR_API_KEY }}
-# Secret de session de l'auth native Homepage (openssl rand -base64 32)
-HOMEPAGE_AUTH_SECRET={{ pass://Docker-At-Home/Homepage/HOMEPAGE_AUTH_SECRET }}
 
 # Tracearr
 TRACEARR_DB_PASSWORD={{ pass://Docker-At-Home/Tracearr/TRACEARR_DB_PASSWORD }}
