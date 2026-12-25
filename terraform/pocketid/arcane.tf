@@ -16,9 +16,9 @@ resource "local_sensitive_file" "arcane_env" {
   filename        = "${path.module}/generated/arcane.env"
   file_permission = "0600"
   content         = <<-EOT
-    OIDC_ISSUER_URL=https://id.${var.domain_base}
-    OIDC_CLIENT_ID=${pocketid_client.arcane.client_id}
-    OIDC_CLIENT_SECRET=${pocketid_client.arcane.client_secret}
-    OIDC_ROLE_MAPPINGS=[{"claimValue":"${pocketid_group.arcane.name}","roleId":"role_admin"}]
+    ARCANE_OIDC_ISSUER_URL=https://id.${var.domain_base}
+    ARCANE_OIDC_CLIENT_ID=${pocketid_client.arcane.client_id}
+    ARCANE_OIDC_CLIENT_SECRET=${pocketid_client.arcane.client_secret}
+    ARCANE_OIDC_ROLE_MAPPINGS=[{"claimValue":"${pocketid_group.arcane.name}","roleId":"role_admin"}]
   EOT
 }

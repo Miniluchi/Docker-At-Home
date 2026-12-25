@@ -71,7 +71,7 @@ docker compose --profile media restart
 
 - **Traefik** — Reverse proxy with automatic SSL (Let's Encrypt, DNS-01 via Cloudflare)
 - **Tailscale** — Sidecar node `dah-proxy` sharing Traefik's netns; entry point of the private zone
-- **Arcane** — Docker management UI (OIDC SSO via Pocket ID) and image updates: daily check + automatic digest updates (schedules set in the UI, *Environments → Local Docker → Automations*); infra (Traefik, Tailscale, CrowdSec, Pocket ID, Tinyauth, PostgreSQL, Gluetun, Arcane) is notify-only via the `com.getarcaneapp.arcane.updater=false` label ([getarcaneapp/arcane](https://github.com/getarcaneapp/arcane))
+- **Arcane** — Docker management UI (OIDC SSO via Pocket ID) and image updates: daily check + automatic digest updates (schedules set in the UI, *Settings → Automations*); infra (Traefik, Tailscale, CrowdSec, Pocket ID, Tinyauth, PostgreSQL, Gluetun, Arcane) is notify-only via the `com.getarcaneapp.arcane.updater=false` label ([getarcaneapp/arcane](https://github.com/getarcaneapp/arcane))
 - **Pocket ID** — OIDC identity provider (passkeys), single user/group directory (SQLite)
 - **Tinyauth** — Traefik Forward Auth, login delegated to Pocket ID
 - **CrowdSec** — Intrusion detection; feeds the Traefik bouncer middleware on the public routers

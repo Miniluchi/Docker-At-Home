@@ -179,19 +179,19 @@ services:
       timeout: 3s
       retries: 3
       start_period: 15s
-    # OIDC_CLIENT_ID / _CLIENT_SECRET / _ISSUER_URL / _ROLE_MAPPINGS fournis par Terraform
+    # ARCANE_OIDC_CLIENT_ID / _CLIENT_SECRET / _ISSUER_URL / _ROLE_MAPPINGS fournis par Terraform
     # (cf. terraform/pocketid/generated/arcane.env)
     env_file:
       - ./terraform/pocketid/generated/arcane.env
     environment:
       - TZ=${TZ}
-      - APP_URL=https://arcane.lan.${DOMAIN_BASE}
-      - ENCRYPTION_KEY=${ARCANE_ENCRYPTION_KEY}
-      - OIDC_ENABLED=true
-      - OIDC_SCOPES=openid email profile groups
-      - OIDC_GROUPS_CLAIM=groups
-      - OIDC_PROVIDER_NAME=Pocket ID
-      - OIDC_AUTO_REDIRECT_TO_PROVIDER=true
+      - ARCANE_APP_URL=https://arcane.lan.${DOMAIN_BASE}
+      - ARCANE_ENCRYPTION_KEY=${ARCANE_ENCRYPTION_KEY}
+      - ARCANE_OIDC_ENABLED=true
+      - ARCANE_OIDC_SCOPES=openid email profile groups
+      - ARCANE_OIDC_GROUPS_CLAIM=groups
+      - ARCANE_OIDC_PROVIDER_NAME=Pocket ID
+      - ARCANE_OIDC_AUTO_REDIRECT_TO_PROVIDER=true
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - arcane_data:/app/data
