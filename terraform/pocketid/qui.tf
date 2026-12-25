@@ -8,6 +8,8 @@ resource "pocketid_group" "qui" {
 resource "pocketid_client" "qui" {
   name                = "qui"
   client_id           = "qui"
+  launch_url          = "https://qui.lan.${var.domain_base}"
+  logo_url            = "${local.launcher_icons}/qui.png"
   callback_urls       = ["https://qui.lan.${var.domain_base}/api/auth/oidc/callback"]
   allowed_user_groups = [pocketid_group.qui.id]
 }

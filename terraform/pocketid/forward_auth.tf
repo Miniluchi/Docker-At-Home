@@ -20,6 +20,8 @@ resource "pocketid_group" "forward_auth" {
 resource "pocketid_client" "tinyauth" {
   name                = "Tinyauth"
   client_id           = "tinyauth"
+  launch_url          = "https://tinyauth.lan.${var.domain_base}"
+  logo_url            = "${local.launcher_icons}/tinyauth.png"
   callback_urls       = ["https://tinyauth.lan.${var.domain_base}/api/oauth/callback/pocketid"]
   allowed_user_groups = [for g in pocketid_group.forward_auth : g.id]
 }

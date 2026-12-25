@@ -3,6 +3,8 @@
 resource "pocketid_client" "tracearr" {
   name                = "Tracearr"
   client_id           = "tracearr"
+  launch_url          = "https://tracearr.lan.${var.domain_base}"
+  logo_url            = "${local.launcher_icons}/tracearr.png"
   callback_urls       = ["https://tracearr.lan.${var.domain_base}/api/v1/auth/oauth2/callback/oidc"]
   allowed_user_groups = [pocketid_group.forward_auth["tracearr"].id]
 }

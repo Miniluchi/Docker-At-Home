@@ -8,6 +8,8 @@ resource "pocketid_group" "arcane" {
 resource "pocketid_client" "arcane" {
   name                = "Arcane"
   client_id           = "arcane"
+  launch_url          = "https://arcane.lan.${var.domain_base}"
+  logo_url            = "${local.launcher_icons}/arcane.png"
   callback_urls       = ["https://arcane.lan.${var.domain_base}/auth/oidc/callback"]
   allowed_user_groups = [pocketid_group.arcane.id]
 }

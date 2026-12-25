@@ -11,6 +11,8 @@ resource "pocketid_group" "hermes" {
 resource "pocketid_client" "hermes" {
   name         = "Hermes"
   client_id    = "hermes"
+  launch_url   = "https://hermes.${var.domain_base}"
+  logo_url     = "${local.launcher_icons}/hermes.png"
   is_public    = true
   pkce_enabled = true
   callback_urls = [
