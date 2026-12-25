@@ -1,8 +1,8 @@
 terraform {
   required_providers {
     pocketid = {
-      source  = "trozz/pocketid"
-      version = "~> 2.4"
+      source  = "pocket-id/pocketid"
+      version = "~> 3.2"
     }
     local = {
       source  = "hashicorp/local"

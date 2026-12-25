@@ -190,7 +190,7 @@ Issuer `https://id.${DOMAIN_BASE}` (discovery `/.well-known/openid-configuration
 
 Two independent modules under `terraform/`:
 
-- `terraform/pocketid/` — Pocket ID clients and groups (provider `trozz/pocketid`)
+- `terraform/pocketid/` — Pocket ID clients and groups (provider `pocket-id/pocketid`)
 - `terraform/arr/` — Radarr / Sonarr / Prowlarr (providers `devopsarr/{radarr,sonarr,prowlarr}`)
 
 ### `terraform/pocketid/`
@@ -213,7 +213,7 @@ docker run --rm -it --network traefik_net -v "$PWD":/work -w /work \
 
 > After `apply`, add users to the relevant **`<service>-access`** groups in Pocket ID, otherwise access is denied.
 
-> Fresh `pocketid_data` volume: the distroless image runs as uid 65532, so `chown 65532:65532` the volume once before the first start.
+> The Pocket ID image runs as uid 65532: after restoring a `pocketid_data` backup, `chown 65532:65532` the volume before starting it. There is no downgrade from v3 to v2 other than restoring a v2 backup.
 
 ### `terraform/arr/`
 

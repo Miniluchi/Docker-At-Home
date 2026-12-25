@@ -681,7 +681,7 @@ services:
   # Pocket ID - Fournisseur OIDC (passkeys), seule base d'utilisateurs/groupes.
   # Clients et groupes gérés par terraform/pocketid.
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:v2.19.3-distroless
+    image: ghcr.io/pocket-id/pocket-id:v3.4.0
     container_name: pocket-id
     restart: unless-stopped
     read_only: true
@@ -695,6 +695,10 @@ services:
       - ENCRYPTION_KEY=${POCKETID_ENCRYPTION_KEY:?pocket-id encryption key required}
     volumes:
       - pocketid_data:/app/data
+      # Cache (recréable) ; l'outil de migration entre versions majeures s'y exécute
+      - pocketid_cache:/app/cache
+    tmpfs:
+      - /tmp
     healthcheck:
       test: ["CMD", "/app/pocket-id", "healthcheck"]
       interval: 1m30s
@@ -712,7 +716,7 @@ services:
       - "traefik.http.routers.pocketid.middlewares=crowdsec-bouncer@file"
       - "com.getarcaneapp.arcane.updater=false"
       - "com.getarcaneapp.arcane.updater.strategy=tag"
-      - 'com.getarcaneapp.arcane.updater.tag-pattern=v(?P<version>\d+\.\d+\.\d+)-distroless'
+      - 'com.getarcaneapp.arcane.updater.tag-pattern=v(?P<version>\d+\.\d+\.\d+)'
     profiles:
       - infrastructure
       - devtools
@@ -933,6 +937,7 @@ volumes:
 
   # Pocket ID / Tinyauth
   pocketid_data:
+  pocketid_cache:
   tinyauth_data:
 
   # SonarQube
