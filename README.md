@@ -102,7 +102,7 @@ docker compose --profile media restart
 
 ### 🏋️ tools
 
-- **openGym** — Workout and body-weight tracker, OIDC via Pocket ID, with an iPhone and Apple Watch app that syncs over the tailnet ([DuarteSantos8/openGym](https://github.com/DuarteSantos8/openGym))
+- **openGym** — Workout and body-weight tracker, OIDC via Pocket ID, with an iPhone and Apple Watch app that syncs over the tailnet; `opengym-mcp` serves its MCP tools at `https://gym.lan.${DOMAIN_BASE}/mcp`, authenticated by a scoped token created in the app settings ([DuarteSantos8/openGym](https://github.com/DuarteSantos8/openGym))
 
 ## 📂 Media layout
 

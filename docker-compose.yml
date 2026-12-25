@@ -890,6 +890,8 @@ services:
       - OIDC_ONLY=1
       - ALLOW_GUEST=0
       - FIRST_USER_ADMIN=1
+      # Affiche l'adresse du MCP dans les Réglages (conteneur opengym-mcp)
+      - MCP=on
     volumes:
       - opengym_data:/data
     tmpfs:
@@ -919,6 +921,8 @@ services:
       - TZ=${TZ}
       - BACKEND=opengym-api
       - PORT=3000
+      - MCP_BACKEND=opengym-mcp
+      - MCP_PORT=3100
     # nginx (uid 101) écrit sa configuration au démarrage
     tmpfs:
       - /tmp
@@ -934,6 +938,36 @@ services:
       - "traefik.docker.network=traefik_net"
       # Privé (tailnet), OIDC géré par openGym. Pas de Tinyauth ni de middleware CORS :
       # l'app iPhone appelle /api avec son propre jeton.
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      opengym-api:
+        condition: service_healthy
+    profiles:
+      - tools
+      - all
+
+  # MCP d'openGym (https://gym.lan.${DOMAIN_BASE}/mcp, proxifié par opengym) : ne monte aucune
+  # donnée, chaque requête porte un jeton à portée limitée créé dans les Réglages de l'app.
+  opengym-mcp:
+    image: ghcr.io/duartesantos8/opengym-mcp:latest
+    container_name: opengym-mcp
+    restart: unless-stopped
+    read_only: true
+    mem_limit: 256m
+    memswap_limit: 256m
+    # Healthcheck fourni par l'image (/mcp/health)
+    environment:
+      - TZ=${TZ}
+      - MCP_PORT=3100
+      - OPENGYM_API_URL=http://opengym-api:3000
+      - ORIGIN=https://gym.lan.${DOMAIN_BASE}
+    tmpfs:
+      - /tmp
+    networks:
+      - traefik_net
     cap_drop:
       - ALL
     security_opt:
